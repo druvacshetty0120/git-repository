@@ -1,0 +1,25 @@
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as p:
+    # Connect to an existing logged-in Chrome instance or launch a new one
+    browser = p.chromium.launch(headless=False)
+    page = browser.new_page()
+    
+    page.goto("https://github.com/druvacshetty0120/git-repository/new/main")
+    
+    # 1. Fill in the filename input ("Name your file...")
+    page.get_by_placeholder("Name your file...").fill("script.py")
+    
+    # 2. Click into the CodeMirror editor and type file contents
+    editor = page.locator(".cm-content")
+    editor.click()
+    editor.fill("print('Automated commit from Playwright!')")
+    
+    # 3. Click "Commit changes..."
+    page.get_by_role("button", name="Commit changes...").click()
+    
+    # 4. Confirm the commit in the modal dialog
+    page.get_by_role("button", name="Commit changes", exact=True).click()
+    
+    page.wait_for_timeout(3000)
+    browser.close()
